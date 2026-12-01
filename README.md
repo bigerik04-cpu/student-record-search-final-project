@@ -1,35 +1,29 @@
 # Optimizing a Student Record Search System in C
+Final Project Part 3 — Erik Contreras
 
-Final Project Part 2 — Erik Contreras
+The baseline uses a linked list and linear search; the optimized implementation uses a sorted contiguous array and binary search. Both use identical deterministic records and queries (100 hits, 100 misses).
 
-## Purpose
-Compare a linked-list, linear-search baseline against a contiguous sorted-array binary-search optimization. Both implementations use identical deterministic student records and search queries. Even IDs are present; odd IDs are absent. Half the queries are hits and half are misses.
-
-## Compile
-Run in the repository directory (GCC or Clang with C11 support):
-
+## Build and run
+Requires GCC, a POSIX environment (Linux, macOS or Windows WSL), Bash and Python 3.
 ```sh
-cc -std=c11 -O2 -Wall -Wextra -pedantic baseline.c -o baseline
-cc -std=c11 -O2 -Wall -Wextra -pedantic optimized.c -o optimized
-```
-
-## Run benchmarks
-
-```sh
+gcc -std=c11 -Wall -Wextra -O2 baseline.c -o baseline
+gcc -std=c11 -Wall -Wextra -O0 optimized.c -o optimized_O0
+gcc -std=c11 -Wall -Wextra -O2 optimized.c -o optimized_O2
+gcc -std=c11 -Wall -Wextra -O3 optimized.c -o optimized_O3
 ./baseline
-./optimized
+./optimized_O2
+bash benchmark.sh
 ```
+Output columns: records, median_ns_per_query, checksum. Two warmups and seven measured trials per size; setup excluded. The script verifies matching checksums and exports assembly.
 
-Each executable tests 1,000, 10,000, 100,000, and 1,000,000 records, uses 200 deterministic queries per size, runs 2 warmups and 7 timed repetitions per size, and reports the median nanoseconds per query. Timing excludes dataset construction and verification. Run both programs on the same machine under similar load.
+## Measured results
+GCC 14.2, Linux x86-64 AMD EPYC 9V74 cloud environment, not the student's PC.
 
-## Output
-CSV rows: `records,median_ns_per_query,checksum`. The checksum must match between programs for every size. Speedup is baseline median divided by optimized median. Do not interpret the checksum as elapsed time.
+| Records | Baseline O2 ns | Optimized O2 ns | Speedup |
+|---:|---:|---:|---:|
+| 1000 | 871.215 | 11.620 | 75.0x |
+| 10000 | 11217.215 | 14.720 | 762.0x |
+| 100000 | 91530.860 | 17.675 | 5178.5x |
+| 1000000 | 1044562.100 | 21.080 | 49552.3x |
 
-## Assembly comparison
-Use Compiler Explorer (https://godbolt.org) with C and `-O2`. Compare the `lookup` functions in `baseline.c` and `optimized.c` using the same compiler version and target. Capture both assembly screenshots for the written report. The `noinline` attribute helps preserve a separately visible function.
-
-## Memory management
-The baseline allocates one node per record and frees every node. The optimized version allocates one contiguous array and frees it. Both free their query buffers. Allocation failure is checked.
-
-## Notes
-This benchmark is a controlled demonstration, not a full student-record management application. The baseline has O(n) lookup time; the optimized version has O(log n) lookup time. Build costs and updates are not included in the measured lookup times. Benchmark timings must be measured on the student's own machine for the final report.
+Results vary by machine. Cache effects are inferred, not directly measured. The array is sorted at construction; arbitrary unsorted input would require sorting. All normal and checksum-error paths release allocated storage.

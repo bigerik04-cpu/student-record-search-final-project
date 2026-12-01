@@ -4,7 +4,7 @@ static Node *build_list(size_t n) {
     Node *head=NULL, *tail=NULL;
     for(size_t i=0;i<n;i++) {
         Node *node=malloc(sizeof(*node));
-        if(!node) {perror("malloc"); exit(EXIT_FAILURE);}
+        if(!node) {perror("malloc"); while(head){Node *next=head->next;free(head);head=next;} exit(EXIT_FAILURE);}
         node->student=(Student){(int)(i*2),score_for(i)};
         node->next=NULL;
         if(tail) tail->next=node; else head=node;
@@ -33,7 +33,7 @@ int main(void) {
             uint64_t check=0;double start=now_seconds();
             for(size_t j=0;j<QUERY_COUNT;j++) check+=(uint64_t)(lookup(head,queries[j])+1);
             double elapsed=now_seconds()-start;
-            if(check!=expected){fputs("ERROR: checksum mismatch\n",stderr);return EXIT_FAILURE;}
+            if(check!=expected){fputs("ERROR: checksum mismatch\n",stderr);free(queries);free_list(head);return EXIT_FAILURE;}
             sink=check;
             if(r>=0) samples[r]=elapsed*1e9/QUERY_COUNT;
         }
